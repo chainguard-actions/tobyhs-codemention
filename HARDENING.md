@@ -4,19 +4,19 @@
 
 > This file was generated automatically by the hardening agent.
 
-**Policy SHA:** `d636be7e43ef829af6e853da6b3c7566db9f72fe`
+**Policy SHA:** `374911c4be584df24e6da57af2d990570ef0f859`
 
 **Test Policy SHA:** `843adf9e4b8f85d0c08b27b9d0b09dd094b54702`
 
 **Harden Agent Version:** `2`
 
-Action **tobyhs--codemention/v1.5.2** was hardened automatically. 2 finding(s) were identified and resolved across 1 iteration(s).
+Action **tobyhs--codemention/v1.5.2** was hardened automatically. 3 finding(s) were identified and resolved across 1 iteration(s).
 
 ## Findings Fixed
 
 ### script-injection (severity: high)
 
-Sub-rule (a): A ${{ }} expression is directly interpolated inside a `run:` shell command string on line 15 of action.yml. The expression `${{ github.action_path }}` is substituted into the shell command before the shell ever sees it: `run: cp ${{ github.action_path }}/package-lock.json codemention-package-lock.json`. Even though `github.action_path` is GitHub-controlled rather than attacker-controlled, any `${{ ... }}` expression directly inside a `run:` block constitutes a script-injection risk because the value flows through YAML template substitution before shell quoting can protect it. The fix is to use the environment variable `$GITHUB_ACTION_PATH` instead, which is already available as a pre-set env var and does not require expression interpolation.
+Rule (a): a GitHub Actions expression is placed directly inside a run: script: `run: cp ${{ github.action_path }}/package-lock.json codemention-package-lock.json`. Pass it through an env var or use the $GITHUB_ACTION_PATH env var instead, and double-quote it ("$GITHUB_ACTION_PATH/package-lock.json").
 
 Locations:
 
@@ -24,19 +24,56 @@ Locations:
 
 ### unpinned-uses (severity: high)
 
-The composite action step `uses: actions/cache@v5` on line 17 of action.yml references the action by a mutable version tag (`v5`) rather than a pinned 40-character commit SHA. A mutable tag can be silently updated to point to different (potentially malicious) code, enabling supply-chain attacks. The fix is to pin to a full SHA, e.g. `uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v5`.
+A composite step references an action by a mutable tag instead of a full 40-character commit SHA: `uses: actions/cache@v5`.
 
 Locations:
 
 - `action.yml:17`
 
+### prior-fix (severity: high)
+
+Carried forward from this version's previous harden, which fixed it; fix it again unless the code no longer has the problem. The previous harden changed action.yml without recording a finding for it, and this analysis reported nothing there. Re-apply its security changes unless the code no longer needs them. The previous patch:
+```diff
+diff --git a/action.yml b/action.yml
+index 401aa85..e3eb74d 100644
+--- a/action.yml
++++ b/action.yml
+@@ -1,20 +1,35 @@
+ name: codemention
+ description: Mentions people who subscribe to file changes on pull requests
+ author: Toby Hsieh
+-
+ inputs:
+   githubToken:
+     required: true
+     description: GitHub API token
+-
+ runs:
+   using: composite
+   steps:
+     # We need to copy codemention's package-lock.json into the workspace
+     # because hashFiles only works on files inside the workspace.
+-    - run: cp ${{ github.action_path }}/package-lock.json codemention-package-lock.json
++    - run: cp "$GITHUB_ACTION_PATH/package-lock.json" codemention-package-lock.json
+       shell: bash
+     - uses: actions/cache@v5
+       id: cache-node-modules
+       with:
+         path: ${{ github.action_path }}/node_modules
+
+```
+
+Locations:
+
+- `action.yml`
+
 ## Iteration Notes
 
 ### Iteration 1
 
-**Fixes applied:** script-injection, unpinned-uses
+**Fixes applied:** script-injection, unpinned-uses, prior-fix
 
 **Notes:**
 
-1. Fixed script-injection on line 15: replaced `${{ github.action_path }}` in the `run:` shell command with `"$GITHUB_ACTION_PATH"` (the pre-set environment variable), which avoids YAML template substitution before shell quoting. 2. Fixed unpinned-uses on line 17: pinned `actions/cache@v5` to full commit SHA `caa296126883cff596d87d8935842f9db880ef25 # v5`. The remaining `${{ github.action_path }}` expressions in `with:` and `working-directory:` fields are not shell-injection risks and were left as-is.
+Replaced ${{ github.action_path }} in run: with quoted "$GITHUB_ACTION_PATH" (re-applying prior fix); pinned actions/cache@v5 to caa296126883cff596d87d8935842f9db880ef25.
 

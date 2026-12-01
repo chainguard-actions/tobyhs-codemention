@@ -4,9 +4,13 @@
   "version": "v1.5.2",
   "commit_sha": "14c10ab8528ed556c3b92f205e7b5aa03e7b187c",
   "url": "https://github.com/tobyhs/codemention",
-  "policy_sha": "d636be7e43ef829af6e853da6b3c7566db9f72fe",
+  "policy_sha": "374911c4be584df24e6da57af2d990570ef0f859",
   "test_policy_sha": "843adf9e4b8f85d0c08b27b9d0b09dd094b54702",
   "test_agent_version": "2",
   "harden_agent_version": "2",
-  "dependency_fingerprint": "sha256:a55d476e911bd77c833b3746e9d3dc716941a5974d09eb287bb31fb73086ce22"
+  "dist_artifact": {
+    "gcs_uri": "gs://patch-actions-node-artifacts/dist-artifacts/tobyhs/codemention/v1.5.2/sha256-70c38efe8de8085552481ec8824ef695e58baad73c851b9bf88dee07a19d7afd.tar.gz",
+    "sha256": "70c38efe8de8085552481ec8824ef695e58baad73c851b9bf88dee07a19d7afd",
+    "size_bytes": 2916
+  }
 }
