@@ -1,10 +1,12 @@
 name: codemention
 description: Mentions people who subscribe to file changes on pull requests
 author: Toby Hsieh
+
 inputs:
   githubToken:
     required: true
     description: GitHub API token
+
 runs:
   using: composite
   steps:
